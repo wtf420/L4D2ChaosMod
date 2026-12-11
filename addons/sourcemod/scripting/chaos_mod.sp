@@ -46,6 +46,7 @@ ConVar g_normal_time_duration;
 ConVar g_long_time_duration;
 
 bool bChaosModStarted = false;
+int time_until_next_effect = -1;
 
 #include "parse.sp"
 
@@ -81,7 +82,7 @@ public void OnPluginStart()
 	
 	bChaosModStarted = false;
 	// on map transition, disable chaos mod and does not enable it until exit the next safe room
-	HookEvent("round_start", Event_RoundStart);
+	// HookEvent("round_start", Event_RoundStart);
 	// try start chaos mods when player start campaign and exit the starting area, this does not fire if you die and have to restart the map
 	HookEvent("player_left_start_area", Event_RoundStart);
 	// try start chaos mods when player start round and exit safe room, this does fire if you die and have to restart the map, so both event is needed
@@ -205,6 +206,7 @@ public void EndChaosMod()
 	// delete g_effect_timer;
 	delete g_panel_timer;
 	bChaosModStarted = false;
+	time_until_next_effect = -1;
 }
 
 public void Event_RoundStart(Event event, const char[] name, bool dontBroadcast)
@@ -532,8 +534,6 @@ public Action Timer_StartRandomEffect(Handle timer)
 // this is also used to update the effect timer as well
 public Action Timer_UpdatePanel(Handle timer, any unused)
 {
-	static int time_until_next_effect = -1;
-
 	if (!g_enabled.BoolValue)
 	{
 		return Plugin_Handled;
